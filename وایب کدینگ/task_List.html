@@ -1,0 +1,56 @@
+<!doctype html>
+<html lang="fa" dir="rtl">
+<head>
+  <meta charset="utf-8" />
+  <title>Todo – Vibe Coding Demo</title>
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <style>
+    body {font-family: sans-serif; max-width:680px; margin:40px auto; padding:0 16px;}
+    header{display:flex;gap:8px;}
+    ul{list-style:none; padding:0;}
+    li{display:flex; align-items:center; justify-content:space-between; padding:8px 12px; border:1px solid #ddd; border-radius:12px; margin:6px 0;}
+    .done{opacity:.7; text-decoration: line-through;}
+    small{color:#666}
+  </style>
+</head>
+<body>
+  <h1>📝 لیست کارها</h1>
+  <header>
+    <input id="item" placeholder="چی کار دارم؟" />
+    <button id="add">افزودن</button>
+  </header>
+  <ul id="list"></ul>
+  <small>راهنما: دوبار کلیک = انجام شد/برگشت. دکمه ❌ = حذف.</small>
+
+  <script>
+    const $ = s => document.querySelector(s);
+    const listEl = $("#list"), inputEl = $("#item"), addBtn = $("#add");
+    let items = JSON.parse(localStorage.getItem("todos")||"[]");
+
+    function save(){ localStorage.setItem("todos", JSON.stringify(items)); }
+    function render(){
+      listEl.innerHTML = "";
+      items.forEach((t,i)=>{
+        const li = document.createElement("li");
+        const span = document.createElement("span");
+        span.textContent = t.text;
+        if(t.done) span.classList.add("done");
+        span.ondblclick = () => { items[i].done = !items[i].done; save(); render(); };
+        const del = document.createElement("button");
+        del.textContent = "❌";
+        del.onclick = () => { items.splice(i,1); save(); render(); };
+        li.append(span, del);
+        listEl.append(li);
+      });
+    }
+    addBtn.onclick = () => {
+      const txt = inputEl.value.trim();
+      if(!txt) return;
+      items.unshift({text: txt, done:false});
+      inputEl.value = "";
+      save(); render();
+    };
+    render();
+  </script>
+</body>
+</html>
